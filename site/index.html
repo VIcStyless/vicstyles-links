@@ -105,13 +105,42 @@
   .vol input { width: 0; opacity: 0; transition: width .3s, opacity .3s; accent-color: #fff; }
   .vol:hover input, .vol:focus-within input { width: 110px; opacity: 1; margin-right: 8px; }
 
+  /* avatar ring that beats with the bass (--beat 0..1 set from the audio analyser) */
+  .avwrap { position: relative; width: 118px; height: 118px; margin: 0 auto 4px; --beat: 0; }
+  .avwrap::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255,255,255,calc(.25 + var(--beat) * .6));
+    box-shadow: 0 0 calc(10px + var(--beat) * 40px) rgba(255,255,255,calc(.15 + var(--beat) * .5)); transform: scale(calc(1 + var(--beat) * .08)); transition: transform .08s linear; }
+  .avwrap .avatar { margin: 0; transform: scale(calc(1 + var(--beat) * .03)); transition: transform .08s linear; }
+  .name span { display: inline-block; transition: transform .2s; }
+  .name:hover span { animation: jump .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--n) * 35ms); }
+  @keyframes jump { 40% { transform: translateY(-9px) rotate(-6deg); } }
+  /* a light sweep over the social icons every few seconds */
+  .socials a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+    transform: translateX(-130%); animation: sweep 7s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms + 3s); mix-blend-mode: overlay; pointer-events: none; }
+  @keyframes sweep { 0%, 82% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+  /* audio visualiser in the player */
+  .viz { display: block; width: 100%; height: 30px; margin-top: 6px; }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; margin-left: 8px; vertical-align: middle; }
+  .eq i { width: 3px; background: #fff; border-radius: 1px; height: 30%; }
+  .playing .eq i { animation: eq .9s ease-in-out infinite; } .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes eq { 50% { height: 100%; } }
+  /* share button, top right; keyboard hint */
+  .share { position: fixed; top: 16px; right: 16px; z-index: 5; width: 58px; height: 58px; border-radius: 14px; border: 1px solid var(--line); background: rgba(15,15,18,.6);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .6s, transform .2s; }
+  .entered .share { opacity: 1; } .share:hover { transform: scale(1.06); } .share svg { width: 24px; height: 24px; }
+  .keys { text-align: center; color: var(--muted); font-size: .72rem; opacity: 0; transition: opacity 1s 1.5s; }
+  .entered .keys { opacity: .8; } .keys kbd { font: inherit; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: rgba(255,255,255,.06); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; z-index: 30; background: rgba(255,255,255,.92); color: #000; padding: 8px 14px; border-radius: 999px; font-size: .86rem; transition: .25s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .fx { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+  @media (pointer: coarse) { .keys { display: none; } }
+
   @media (max-width: 520px) {
     .name { font-size: 1.8rem; } .bio { font-size: 1rem; }
     .proj { flex-wrap: wrap; } .proj .acts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .proj a.btn { justify-content: center; }
     .ctl button.skip { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bg, .gate span, .name::before, .name::after, .playing .cover, .bio .caret { animation: none; }
+    .bg, .gate span, .name::before, .name::after, .playing .cover, .bio .caret, .socials a::after, .eq i, .name:hover span { animation: none !important; }
     .stack, .profile { transition: none; }
   }
 </style>
@@ -119,7 +148,10 @@
 <body>
 <div class="bg" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><canvas class="dust" aria-hidden="true"></canvas>
 
+<canvas class="fx" aria-hidden="true"></canvas>
 <button class="gate" id="gate" type="button" aria-label="Entrar"><span>click to enter...</span></button>
+<button class="share" id="share" type="button" aria-label="Compartir esta página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="vol">
   <button id="mute" type="button" aria-label="Silenciar">
@@ -132,8 +164,8 @@
 <main>
   <div class="stack">
     <section class="card profile" id="profile">
-      <img class="avatar" src="/avatar.png" alt="Foto de perfil de vicstyles" width="118" height="118">
-      <h1 class="name" data-text="vicstyles">vicstyles</h1>
+      <div class="avwrap" id="avwrap"><img class="avatar" src="/avatar.png" alt="Foto de perfil de vicstyles" width="118" height="118"></div>
+      <h1 class="name" data-text="vicstyles" aria-label="vicstyles"><span style="--n:0" aria-hidden="true">v</span><span style="--n:1" aria-hidden="true">i</span><span style="--n:2" aria-hidden="true">c</span><span style="--n:3" aria-hidden="true">s</span><span style="--n:4" aria-hidden="true">t</span><span style="--n:5" aria-hidden="true">y</span><span style="--n:6" aria-hidden="true">l</span><span style="--n:7" aria-hidden="true">e</span><span style="--n:8" aria-hidden="true">s</span></h1>
       <p class="bio"><span id="bio"></span><span class="caret" aria-hidden="true"></span></p>
       <div class="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>Spain</div>
       <nav class="socials" aria-label="Mis redes">
@@ -152,7 +184,7 @@
     <section class="card player" id="player" aria-label="Música">
       <img class="cover" src="/favela-cover.webp" alt="Portada de FAVELA" width="66" height="66">
       <div class="ptxt">
-        <div class="ptitle">FAVELA - MXZI, Deno</div>
+        <div class="ptitle"><span id="ptitle">FAVELA - MXZI, Deno</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div class="prow">
           <span class="time" id="cur">0:00</span>
           <div class="bar" id="bar" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="fill"></i></div>
@@ -163,7 +195,8 @@
             <button class="skip" id="fwd" type="button" aria-label="Avanzar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM6 5l8.5 7L6 19z"/></svg></button>
           </div>
         </div>
-        <a class="credit" href="https://ncs.io/" rel="noopener">Música: MXZI, Deno – FAVELA [NCS Release]</a>
+        <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+        <a class="credit" id="credit" href="https://ncs.io/" rel="noopener">Música: MXZI, Deno – FAVELA [NCS Release]</a>
       </div>
       <audio id="audio" src="/favela.mp3" preload="metadata" loop></audio>
     </section>
@@ -176,6 +209,7 @@
         <a class="btn" href="https://www.tiktok.com/@nebulixwebsite" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a>
       </div>
     </section>
+    <p class="keys"><kbd>Espacio</kbd> reproducir · <kbd>M</kbd> silenciar · <kbd>←</kbd><kbd>→</kbd> avanzar · <kbd>↑</kbd><kbd>↓</kbd> volumen</p>
   </div>
 </main>
 
@@ -220,6 +254,69 @@
     addEventListener('mousemove', (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
       card.style.transform = `rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg)`; });
     document.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  }
+
+  // ---- toast + share ----
+  const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); };
+  $('share').addEventListener('click', async () => {
+    try { if (navigator.share) { await navigator.share({ title: '@vicstyles', url: location.href }); return; } await navigator.clipboard.writeText(location.href); toast('Enlace copiado'); }
+    catch (e) { if (e && e.name !== 'AbortError') toast(location.href); }
+  });
+
+  // ---- keyboard shortcuts ----
+  addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('entered') || e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+    else if (k === 'm') { audio.muted = !audio.muted; setIcons(); toast(audio.muted ? 'Silenciado' : 'Sonido activado'); }
+    else if (k === 'arrowright') audio.currentTime = Math.min((audio.duration || 0) - 0.5, audio.currentTime + 5);
+    else if (k === 'arrowleft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+    else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); const v = Math.min(1, Math.max(0, audio.volume + (k === 'arrowup' ? .05 : -.05))); audio.volume = v; audio.muted = false; $('volume').value = v; setIcons(); toast('Volumen ' + Math.round(v * 100) + '%'); try { localStorage.setItem('vol', v); } catch {} }
+  });
+
+  // ---- audio visualiser + beat (Web Audio; starts on the first play, which follows a click) ----
+  let analyser = null, freq = null;
+  const viz = $('viz'), vg = viz.getContext('2d'), avwrap = $('avwrap');
+  audio.addEventListener('play', () => {
+    if (analyser) return;
+    try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(audio); analyser = ac.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = .8;
+      src.connect(analyser); analyser.connect(ac.destination); freq = new Uint8Array(analyser.frequencyBinCount); if (ac.state === 'suspended') ac.resume(); } catch { analyser = null; }
+  });
+  let beat = 0;
+  const drawViz = () => {
+    const d = Math.min(devicePixelRatio || 1, 2); const W = viz.clientWidth * d, H = viz.clientHeight * d;
+    if (viz.width !== W || viz.height !== H) { viz.width = W; viz.height = H; }
+    vg.clearRect(0, 0, W, H);
+    if (analyser && !audio.paused) {
+      analyser.getByteFrequencyData(freq);
+      const n = 48, bw = W / n; let bass = 0;
+      for (let i = 0; i < 6; i++) bass += freq[i]; bass /= 6 * 255;
+      for (let i = 0; i < n; i++) { const v = freq[Math.floor(i * (freq.length * .8) / n)] / 255; const bh = Math.max(2 * d, v * H);
+        vg.fillStyle = `rgba(255,255,255,${.35 + v * .6})`; vg.fillRect(i * bw + bw * .2, H - bh, bw * .6, bh); }
+      beat += (Math.max(0, bass - .45) * 1.8 - beat) * .35;
+    } else beat *= .9;
+    avwrap.style.setProperty('--beat', Math.min(1, beat).toFixed(3));
+    if (!still) requestAnimationFrame(drawViz);
+  };
+  requestAnimationFrame(drawViz);
+
+  // ---- cursor sparkles and click ripples ----
+  const fx = document.querySelector('.fx'), fg = fx.getContext('2d'); let parts = [];
+  const fsize = () => { const d = Math.min(devicePixelRatio || 1, 2); fx.width = innerWidth * d; fx.height = innerHeight * d; fg.setTransform(d, 0, 0, d, 0, 0); };
+  fsize(); addEventListener('resize', fsize);
+  if (!still) {
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && Math.random() < .55) parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * .6, vy: Math.random() * .6 + .2, life: 1, r: Math.random() * 2 + 1, kind: 's' }); });
+    addEventListener('pointerdown', (e) => { parts.push({ x: e.clientX, y: e.clientY, life: 1, r: 4, kind: 'ring' });
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; parts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, life: 1, r: 2, kind: 's' }); } });
+    const loop = () => { fg.clearRect(0, 0, innerWidth, innerHeight);
+      parts = parts.filter((p) => (p.life -= p.kind === 'ring' ? .03 : .022) > 0);
+      for (const p of parts) {
+        if (p.kind === 'ring') { p.r += 2.2; fg.strokeStyle = `rgba(255,255,255,${p.life * .7})`; fg.lineWidth = 2; fg.beginPath(); fg.arc(p.x, p.y, p.r, 0, 6.28); fg.stroke(); continue; }
+        p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97;
+        fg.fillStyle = `rgba(255,255,255,${p.life})`; fg.shadowColor = '#fff'; fg.shadowBlur = 8; fg.beginPath(); fg.arc(p.x, p.y, p.r * p.life, 0, 6.28); fg.fill(); fg.shadowBlur = 0;
+      }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
   }
 
   // ---- slow floating dust ----

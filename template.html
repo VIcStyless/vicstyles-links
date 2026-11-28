@@ -33,7 +33,7 @@
   .gate.gone { opacity: 0; visibility: hidden; }
 
   main { position: relative; z-index: 1; min-height: 100%; display: grid; place-items: center; padding: 70px 16px 40px; perspective: 1200px; }
-  .stack { width: 100%; max-width: 640px; display: grid; gap: 14px; opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
+  .stack { width: 100%; max-width: 640px; min-width: 0; display: grid; gap: 14px; opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
   .entered .stack { opacity: 1; transform: none; }
   .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
   .profile { position: relative; padding: 34px 22px 22px; text-align: center; transform-style: preserve-3d; transition: transform .25s ease-out; }
@@ -69,9 +69,22 @@
   .socials a:hover .tip, .socials a:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
 
   /* music player */
-  .player { display: flex; gap: 14px; align-items: center; padding: 14px; }
+  .player { padding: 14px; }
+  .yt { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border-radius: 12px; overflow: hidden; background: #000; }
+  .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .pmain { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+  .tracks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .tracks button { width: 100%; display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+  .tracks button:hover { background: rgba(255,255,255,.06); transform: translateX(3px); }
+  .tracks button[aria-current="true"] { background: rgba(255,255,255,.09); border-color: var(--line); }
+  .tracks img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex: none; }
+  .tracks b { display: block; font-weight: 500; } .tracks span { color: var(--muted); font-size: .84rem; }
+  .tracks .n { width: 18px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
   .cover { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; flex: none; }
-  .playing .cover { animation: beat .75s ease-in-out infinite alternate; }
+  .fakeviz { display: flex; gap: 3px; align-items: flex-end; height: 26px; margin-top: 8px; }
+  .fakeviz i { flex: 1; background: rgba(255,255,255,.55); border-radius: 2px; height: 12%; }
+  .playing .fakeviz i { animation: fv 1s ease-in-out infinite; animation-delay: calc(var(--d) * -1s); animation-duration: calc(.6s + var(--d) * .6s); }
+  @keyframes fv { 50% { height: 100%; } }
   @keyframes beat { to { transform: scale(1.04); box-shadow: 0 0 18px rgba(255,255,255,.18); } }
   .ptxt { flex: 1; min-width: 0; }
   .ptitle { font-size: 1.05rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -105,8 +118,11 @@
   .vol input { width: 0; opacity: 0; transition: width .3s, opacity .3s; accent-color: #fff; }
   .vol:hover input, .vol:focus-within input { width: 110px; opacity: 1; margin-right: 8px; }
 
-  /* avatar ring that beats with the bass (--beat 0..1 set from the audio analyser) */
+  /* avatar ring that pulses while the music plays (--beat 0..1) */
   .avwrap { position: relative; width: 118px; height: 118px; margin: 0 auto 4px; --beat: 0; }
+  .playing-all .avwrap { animation: thump .46s ease-in-out infinite; }
+  @keyframes thump { 0%, 100% { --beat: 0; } 15% { --beat: .9; } }
+  @property --beat { syntax: '<number>'; inherits: true; initial-value: 0; }
   .avwrap::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255,255,255,calc(.25 + var(--beat) * .6));
     box-shadow: 0 0 calc(10px + var(--beat) * 40px) rgba(255,255,255,calc(.15 + var(--beat) * .5)); transform: scale(calc(1 + var(--beat) * .08)); transition: transform .08s linear; }
   .avwrap .avatar { margin: 0; transform: scale(calc(1 + var(--beat) * .03)); transition: transform .08s linear; }
@@ -114,11 +130,9 @@
   .name:hover span { animation: jump .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--n) * 35ms); }
   @keyframes jump { 40% { transform: translateY(-9px) rotate(-6deg); } }
   /* a light sweep over the social icons every few seconds */
-  .socials a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
-    transform: translateX(-130%); animation: sweep 7s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms + 3s); mix-blend-mode: overlay; pointer-events: none; }
-  @keyframes sweep { 0%, 82% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
-  /* audio visualiser in the player */
-  .viz { display: block; width: 100%; height: 30px; margin-top: 6px; }
+  .socials a > svg, .socials a > img { animation: shine 7s ease-in-out infinite; animation-delay: calc(var(--i) * 120ms + 3s); }
+  @keyframes shine { 0%, 86%, 100% { filter: none; transform: none; } 92% { filter: brightness(1.6) drop-shadow(0 0 10px #fff); transform: scale(1.12); } }
+  /* decorative equaliser (YouTube audio cannot be read from another site) */
   .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; margin-left: 8px; vertical-align: middle; }
   .eq i { width: 3px; background: #fff; border-radius: 1px; height: 30%; }
   .playing .eq i { animation: eq .9s ease-in-out infinite; } .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
@@ -132,15 +146,17 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; z-index: 30; background: rgba(255,255,255,.92); color: #000; padding: 8px 14px; border-radius: 999px; font-size: .86rem; transition: .25s; pointer-events: none; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
   .fx { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
-  @media (pointer: coarse) { .keys { display: none; } }
+  @media (pointer: coarse) { .keys, .socials .tip { display: none; } }
 
   @media (max-width: 520px) {
+    main { padding-top: 86px; }
+    .yt { aspect-ratio: 4 / 3; min-height: 0; } /* stays over YouTube's 200 px minimum and fits narrow screens */
     .name { font-size: 1.8rem; } .bio { font-size: 1rem; }
     .proj { flex-wrap: wrap; } .proj .acts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .proj a.btn { justify-content: center; }
     .ctl button.skip { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bg, .gate span, .name::before, .name::after, .playing .cover, .bio .caret, .socials a::after, .eq i, .name:hover span { animation: none !important; }
+    .bg, .gate span, .name::before, .name::after, .playing .cover, .bio .caret, .socials a > svg, .socials a > img, .eq i, .name:hover span, .fakeviz i, .playing-all .avwrap { animation: none !important; }
     .stack, .profile { transition: none; }
   }
 </style>
@@ -182,23 +198,24 @@
     </section>
 
     <section class="card player" id="player" aria-label="Música">
-      <img class="cover" src="/favela-cover.webp" alt="Portada de FAVELA" width="66" height="66">
-      <div class="ptxt">
-        <div class="ptitle"><span id="ptitle">FAVELA - MXZI, Deno</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="prow">
-          <span class="time" id="cur">0:00</span>
-          <div class="bar" id="bar" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="fill"></i></div>
-          <span class="time" id="dur">0:00</span>
-          <div class="ctl">
-            <button class="skip" id="back" type="button" aria-label="Retroceder 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zm3.5 7L18 5v14z"/></svg></button>
-            <button id="play" type="button" aria-label="Reproducir"><svg id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg id="ic-pause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
-            <button class="skip" id="fwd" type="button" aria-label="Avanzar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM6 5l8.5 7L6 19z"/></svg></button>
+      <div class="yt"><iframe id="yt" title="Reproductor de YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="pmain">
+        <div class="ptxt">
+          <div class="ptitle"><span id="ptitle">RITMO DO AMOR - Mc Gw</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+          <div class="prow">
+            <span class="time" id="cur">0:00</span>
+            <div class="bar" id="bar" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="fill"></i></div>
+            <span class="time" id="dur">0:00</span>
+            <div class="ctl">
+              <button id="prev" type="button" aria-label="Canción anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zm3.5 7L18 5v14z"/></svg></button>
+              <button id="play" type="button" aria-label="Reproducir"><svg id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg id="ic-pause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+              <button id="next" type="button" aria-label="Canción siguiente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM6 5l8.5 7L6 19z"/></svg></button>
+            </div>
           </div>
+          <div class="fakeviz" aria-hidden="true"><i style="--d:0.00"></i><i style="--d:0.37"></i><i style="--d:0.74"></i><i style="--d:0.11"></i><i style="--d:0.48"></i><i style="--d:0.85"></i><i style="--d:0.22"></i><i style="--d:0.59"></i><i style="--d:0.96"></i><i style="--d:0.33"></i><i style="--d:0.70"></i><i style="--d:0.07"></i><i style="--d:0.44"></i><i style="--d:0.81"></i><i style="--d:0.18"></i><i style="--d:0.55"></i><i style="--d:0.92"></i><i style="--d:0.29"></i><i style="--d:0.66"></i><i style="--d:0.03"></i><i style="--d:0.40"></i><i style="--d:0.77"></i><i style="--d:0.14"></i><i style="--d:0.51"></i><i style="--d:0.88"></i><i style="--d:0.25"></i><i style="--d:0.62"></i><i style="--d:0.99"></i><i style="--d:0.36"></i><i style="--d:0.73"></i><i style="--d:0.10"></i><i style="--d:0.47"></i><i style="--d:0.84"></i><i style="--d:0.21"></i><i style="--d:0.58"></i><i style="--d:0.95"></i><i style="--d:0.32"></i><i style="--d:0.69"></i><i style="--d:0.06"></i><i style="--d:0.43"></i></div>
         </div>
-        <canvas class="viz" id="viz" aria-hidden="true"></canvas>
-        <a class="credit" id="credit" href="https://ncs.io/" rel="noopener">Música: MXZI, Deno – FAVELA [NCS Release]</a>
       </div>
-      <audio id="audio" src="/favela.mp3" preload="metadata" loop></audio>
+      <ol class="tracks" id="tracks" aria-label="Lista de canciones"></ol>
     </section>
 
     <section class="card proj" aria-label="Nebulix">
@@ -209,52 +226,83 @@
         <a class="btn" href="https://www.tiktok.com/@nebulixwebsite" rel="noopener">{{icon:tiktok}}TikTok</a>
       </div>
     </section>
-    <p class="keys"><kbd>Espacio</kbd> reproducir · <kbd>M</kbd> silenciar · <kbd>←</kbd><kbd>→</kbd> avanzar · <kbd>↑</kbd><kbd>↓</kbd> volumen</p>
+    <p class="keys"><kbd>Espacio</kbd> reproducir · <kbd>M</kbd> silenciar · <kbd>N</kbd> siguiente · <kbd>←</kbd><kbd>→</kbd> avanzar · <kbd>↑</kbd><kbd>↓</kbd> volumen</p>
   </div>
 </main>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const audio = $('audio'); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TRACKS = [
+    { id: 'N4AgGSQ5_NY', title: 'RITMO DO AMOR', artist: 'Mc Gw' },
+    { id: 'shf2MpDCu6w', title: 'Party Funk (Slowed)', artist: 'Young Madz' },
+  ];
+  let cur = 0, state = -1, time = 0, dur = 0, ready = false, wantPlay = false, muted = false;
   let vol = 0.5; try { const v = parseFloat(localStorage.getItem('vol')); if (v >= 0 && v <= 1) vol = v; } catch {}
-  audio.volume = vol; $('volume').value = vol;
+  $('volume').value = vol;
+
+  // ---- YouTube player controlled with its postMessage API (no extra script) ----
+  const yt = $('yt'); const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+  yt.src = `${YT_ORIGIN}/embed/${TRACKS[0].id}?enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}`;
+  const cmd = (func, args = []) => yt.contentWindow && yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 'yt', channel: 'widget' }), YT_ORIGIN);
+  const listen = () => yt.contentWindow && yt.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), YT_ORIGIN);
+  yt.addEventListener('load', () => { let n = 0; const t = setInterval(() => { if (ready || n++ > 40) return clearInterval(t); listen(); }, 250); });
+  addEventListener('message', (e) => {
+    if (e.origin !== YT_ORIGIN && e.origin !== 'https://www.youtube.com') return;
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    if (!d || !d.event) return;
+    if (d.event === 'onReady' || (d.event === 'initialDelivery' && !ready)) { ready = true; cmd('setVolume', [Math.round(vol * 100)]); if (muted) cmd('mute'); if (wantPlay) cmd('playVideo'); }
+    const info = d.info || {};
+    if (d.event === 'onStateChange') setState(typeof info === 'number' ? info : d.info);
+    if (info && typeof info === 'object') {
+      if (typeof info.playerState === 'number') setState(info.playerState);
+      if (typeof info.currentTime === 'number') time = info.currentTime;
+      if (typeof info.duration === 'number' && info.duration > 0) dur = info.duration;
+      paint();
+    }
+  });
+  function setState(s) {
+    if (s === state) return; state = s;
+    const on = s === 1 || s === 3;
+    $('ic-play').hidden = on; $('ic-pause').hidden = !on; $('play').setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+    $('player').classList.toggle('playing', s === 1); document.body.classList.toggle('playing-all', s === 1);
+    if (s === 0) go(cur + 1, true); // ended: next song
+  }
+  const fmt = (x) => !isFinite(x) || x < 0 ? '0:00' : Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+  function paint() { const p = dur ? time / dur : 0; $('fill').style.width = (p * 100) + '%'; $('cur').textContent = fmt(time); $('dur').textContent = fmt(dur); $('bar').setAttribute('aria-valuenow', Math.round(p * 100)); }
+  function go(i, play) {
+    cur = (i + TRACKS.length) % TRACKS.length; const t = TRACKS[cur]; time = 0; dur = 0; paint();
+    $('ptitle').textContent = `${t.title} - ${t.artist}`; 
+    [...$('tracks').children].forEach((li, k) => li.firstChild.setAttribute('aria-current', k === cur ? 'true' : 'false'));
+    cmd(play ? 'loadVideoById' : 'cueVideoById', [t.id]);
+  }
+  $('tracks').append(...TRACKS.map((t, k) => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<span class="n">${k + 1}</span><img src="https://i.ytimg.com/vi/${t.id}/mqdefault.jpg" alt="" width="46" height="46"><div><b></b><span></span></div>`;
+    b.querySelector('b').textContent = t.title; b.querySelector('div span').textContent = t.artist; b.setAttribute('aria-current', k === 0 ? 'true' : 'false');
+    b.addEventListener('click', () => go(k, true)); li.append(b); return li; }));
+  const playing = () => state === 1 || state === 3;
+  const toggle = () => { if (playing()) cmd('pauseVideo'); else { wantPlay = true; cmd('playVideo'); } };
+  $('play').addEventListener('click', toggle);
+  $('prev').addEventListener('click', () => (time > 4 ? cmd('seekTo', [0, true]) : go(cur - 1, true)));
+  $('next').addEventListener('click', () => go(cur + 1, true));
+  const seekTo = (x) => { if (dur) { time = x; cmd('seekTo', [x, true]); paint(); } };
+  $('bar').addEventListener('click', (e) => { const r = $('bar').getBoundingClientRect(); seekTo(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur); });
+  $('bar').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') seekTo(Math.min(dur, time + 5)); if (e.key === 'ArrowLeft') seekTo(Math.max(0, time - 5)); });
+
+  // ---- volume ----
+  const setIcons = () => { const off = muted || vol === 0; $('ic-on').hidden = off; $('ic-off').hidden = !off; $('mute').setAttribute('aria-label', off ? 'Activar sonido' : 'Silenciar'); };
+  const setVol = (v) => { vol = Math.min(1, Math.max(0, v)); $('volume').value = vol; muted = false; cmd('unMute'); cmd('setVolume', [Math.round(vol * 100)]); setIcons(); try { localStorage.setItem('vol', vol); } catch {} };
+  $('mute').addEventListener('click', () => { muted = !muted; cmd(muted ? 'mute' : 'unMute'); setIcons(); });
+  $('volume').addEventListener('input', (e) => setVol(+e.target.value));
 
   // ---- enter ----
   const bioText = 'fn player and i like fl studio. i also like coding ;)';
   function type(i = 0) { $('bio').textContent = bioText.slice(0, i); if (i < bioText.length) setTimeout(() => type(i + 1), still ? 0 : 38 + Math.random() * 40); }
   $('gate').addEventListener('click', () => {
     $('gate').classList.add('gone'); document.body.classList.add('entered');
-    audio.play().catch(() => {}); setTimeout(type, still ? 0 : 500);
+    wantPlay = true; cmd('unMute'); cmd('setVolume', [Math.round(vol * 100)]); cmd('playVideo'); setTimeout(type, still ? 0 : 500);
   }, { once: true });
-
-  // ---- volume ----
-  const setIcons = () => { const off = audio.muted || audio.volume === 0; $('ic-on').hidden = off; $('ic-off').hidden = !off; $('mute').setAttribute('aria-label', off ? 'Activar sonido' : 'Silenciar'); };
-  $('mute').addEventListener('click', () => { audio.muted = !audio.muted; setIcons(); });
-  $('volume').addEventListener('input', (e) => { audio.volume = +e.target.value; audio.muted = false; setIcons(); try { localStorage.setItem('vol', e.target.value); } catch {} });
-
-  // ---- player ----
-  const fmt = (s) => !isFinite(s) ? '0:00' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  const paint = () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; $('fill').style.width = (p * 100) + '%'; $('cur').textContent = fmt(audio.currentTime); $('bar').setAttribute('aria-valuenow', Math.round(p * 100)); };
-  const showDur = () => { $('dur').textContent = fmt(audio.duration); };
-  audio.addEventListener('loadedmetadata', showDur); audio.addEventListener('durationchange', showDur); showDur();
-  audio.addEventListener('timeupdate', paint);
-  const playState = () => { const on = !audio.paused; $('ic-play').hidden = on; $('ic-pause').hidden = !on; $('play').setAttribute('aria-label', on ? 'Pausar' : 'Reproducir'); $('player').classList.toggle('playing', on); };
-  audio.addEventListener('play', playState); audio.addEventListener('pause', playState);
-  $('play').addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
-  $('back').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
-  $('fwd').addEventListener('click', () => { if (audio.duration) audio.currentTime = Math.min(audio.duration - 0.5, audio.currentTime + 10); });
-  const seek = (x) => { const r = $('bar').getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.min(1, Math.max(0, (x - r.left) / r.width)) * audio.duration; };
-  $('bar').addEventListener('click', (e) => seek(e.clientX));
-  $('bar').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') audio.currentTime += 5; if (e.key === 'ArrowLeft') audio.currentTime -= 5; });
-
-  // ---- 3D tilt of the profile card ----
-  const card = $('profile');
-  if (!still && matchMedia('(pointer: fine)').matches) {
-    addEventListener('mousemove', (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg)`; });
-    document.addEventListener('mouseleave', () => { card.style.transform = ''; });
-  }
 
   // ---- toast + share ----
   const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); };
@@ -265,40 +313,23 @@
 
   // ---- keyboard shortcuts ----
   addEventListener('keydown', (e) => {
-    if (!document.body.classList.contains('entered') || e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!document.body.classList.contains('entered') || e.target.closest('input, textarea, button') && e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (k === ' ') { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
-    else if (k === 'm') { audio.muted = !audio.muted; setIcons(); toast(audio.muted ? 'Silenciado' : 'Sonido activado'); }
-    else if (k === 'arrowright') audio.currentTime = Math.min((audio.duration || 0) - 0.5, audio.currentTime + 5);
-    else if (k === 'arrowleft') audio.currentTime = Math.max(0, audio.currentTime - 5);
-    else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); const v = Math.min(1, Math.max(0, audio.volume + (k === 'arrowup' ? .05 : -.05))); audio.volume = v; audio.muted = false; $('volume').value = v; setIcons(); toast('Volumen ' + Math.round(v * 100) + '%'); try { localStorage.setItem('vol', v); } catch {} }
+    if (k === ' ') { e.preventDefault(); toggle(); }
+    else if (k === 'm') { muted = !muted; cmd(muted ? 'mute' : 'unMute'); setIcons(); toast(muted ? 'Silenciado' : 'Sonido activado'); }
+    else if (k === 'n') { go(cur + 1, true); toast('Siguiente: ' + TRACKS[cur].title); }
+    else if (k === 'arrowright') seekTo(Math.min(dur, time + 5));
+    else if (k === 'arrowleft') seekTo(Math.max(0, time - 5));
+    else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); setVol(vol + (k === 'arrowup' ? .05 : -.05)); toast('Volumen ' + Math.round(vol * 100) + '%'); }
   });
 
-  // ---- audio visualiser + beat (Web Audio; starts on the first play, which follows a click) ----
-  let analyser = null, freq = null;
-  const viz = $('viz'), vg = viz.getContext('2d'), avwrap = $('avwrap');
-  audio.addEventListener('play', () => {
-    if (analyser) return;
-    try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(audio); analyser = ac.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = .8;
-      src.connect(analyser); analyser.connect(ac.destination); freq = new Uint8Array(analyser.frequencyBinCount); if (ac.state === 'suspended') ac.resume(); } catch { analyser = null; }
-  });
-  let beat = 0;
-  const drawViz = () => {
-    const d = Math.min(devicePixelRatio || 1, 2); const W = viz.clientWidth * d, H = viz.clientHeight * d;
-    if (viz.width !== W || viz.height !== H) { viz.width = W; viz.height = H; }
-    vg.clearRect(0, 0, W, H);
-    if (analyser && !audio.paused) {
-      analyser.getByteFrequencyData(freq);
-      const n = 48, bw = W / n; let bass = 0;
-      for (let i = 0; i < 6; i++) bass += freq[i]; bass /= 6 * 255;
-      for (let i = 0; i < n; i++) { const v = freq[Math.floor(i * (freq.length * .8) / n)] / 255; const bh = Math.max(2 * d, v * H);
-        vg.fillStyle = `rgba(255,255,255,${.35 + v * .6})`; vg.fillRect(i * bw + bw * .2, H - bh, bw * .6, bh); }
-      beat += (Math.max(0, bass - .45) * 1.8 - beat) * .35;
-    } else beat *= .9;
-    avwrap.style.setProperty('--beat', Math.min(1, beat).toFixed(3));
-    if (!still) requestAnimationFrame(drawViz);
-  };
-  requestAnimationFrame(drawViz);
+  // ---- 3D tilt of the profile card ----
+  const card = $('profile');
+  if (!still && matchMedia('(pointer: fine)').matches) {
+    addEventListener('mousemove', (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg)`; });
+    document.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  }
 
   // ---- cursor sparkles and click ripples ----
   const fx = document.querySelector('.fx'), fg = fx.getContext('2d'); let parts = [];

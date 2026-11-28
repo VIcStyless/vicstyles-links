@@ -13,6 +13,7 @@
 <meta property="og:type" content="profile">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/avatar.png">
+<link rel="apple-touch-icon" href="/avatar.png">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 <style>
@@ -168,7 +169,7 @@
 
 <button class="gate" id="gate" type="button" data-i18n-aria="enter"><span data-i18n="enter">click to enter...</span></button>
 
-<div class="topl">
+<div class="topl" inert>
   <div class="pill">
     <button id="mute" type="button" data-i18n-aria="mute">
       <svg id="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>
@@ -177,29 +178,29 @@
     <input id="volume" type="range" min="0" max="1" step="0.01" value="0.5" data-i18n-aria="volume">
   </div>
 </div>
-<div class="topr">
+<div class="topr" inert>
   <div class="pill"><button class="lang" id="lang" type="button" data-i18n-aria="langBtn"><span><b data-l="en">EN</b> / <b data-l="es">ES</b></span></button></div>
   <div class="pill"><button id="share" type="button" data-i18n-aria="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<main>
+<main inert>
   <div class="stack">
     <section class="card profile" id="profile">
-      <div class="avwrap"><img class="avatar" src="/avatar.png" alt="vicstyles" width="118" height="118"></div>
+      <div class="avwrap"><img class="avatar" src="/avatar.webp" alt="vicstyles" width="118" height="118"></div>
       <h1 class="name" data-text="vicstyles" aria-label="vicstyles">{{name}}</h1>
       <p class="bio"><span id="bio"></span><span class="caret" aria-hidden="true"></span></p>
       <div class="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg><span data-i18n="spain">Spain</span></div>
       <nav class="socials" data-i18n-aria="socials">
-        <a style="--i:0" href="https://youtube.com/@VicStyles" rel="noopener me" aria-label="YouTube"><span class="tip">YouTube</span>{{icon:youtube}}</a>
-        <a style="--i:1" href="https://instagram.com/vicstylesss" rel="noopener me" aria-label="Instagram"><span class="tip">Instagram</span>{{icon:instagram}}</a>
-        <a style="--i:2" href="https://x.com/itsvicstyles" rel="noopener me" aria-label="X"><span class="tip">X</span>{{icon:x}}</a>
-        <a style="--i:3" href="https://www.tiktok.com/@vicstylesfnbr" rel="noopener me" aria-label="TikTok"><span class="tip">TikTok</span>{{icon:tiktok}}</a>
-        <a style="--i:4" href="https://github.com/VIcStyless" rel="noopener me" aria-label="GitHub"><span class="tip">GitHub</span>{{icon:github}}</a>
-        <a style="--i:5" href="https://www.roblox.com/users/2397800511/profile" rel="noopener me" aria-label="Roblox"><span class="tip">Roblox</span>{{icon:roblox}}</a>
-        <a style="--i:6" href="https://twitch.tv/vicstylesfn" rel="noopener me" aria-label="Twitch"><span class="tip">Twitch</span>{{icon:twitch}}</a>
-        <a style="--i:7" href="https://reddit.com/user/ItsVicStyles/" rel="noopener me" aria-label="Reddit"><span class="tip">Reddit</span>{{icon:reddit}}</a>
-        <a style="--i:8" href="https://steamcommunity.com/profiles/76561199127074388/" rel="noopener me" aria-label="Steam"><span class="tip">Steam</span>{{icon:steam}}</a>
+        <a style="--i:0" href="https://youtube.com/@VicStyles" target="_blank" rel="noopener me" aria-label="YouTube"><span class="tip">YouTube</span>{{icon:youtube}}</a>
+        <a style="--i:1" href="https://instagram.com/vicstylesss" target="_blank" rel="noopener me" aria-label="Instagram"><span class="tip">Instagram</span>{{icon:instagram}}</a>
+        <a style="--i:2" href="https://x.com/itsvicstyles" target="_blank" rel="noopener me" aria-label="X"><span class="tip">X</span>{{icon:x}}</a>
+        <a style="--i:3" href="https://www.tiktok.com/@vicstylesfnbr" target="_blank" rel="noopener me" aria-label="TikTok"><span class="tip">TikTok</span>{{icon:tiktok}}</a>
+        <a style="--i:4" href="https://github.com/VIcStyless" target="_blank" rel="noopener me" aria-label="GitHub"><span class="tip">GitHub</span>{{icon:github}}</a>
+        <a style="--i:5" href="https://www.roblox.com/users/2397800511/profile" target="_blank" rel="noopener me" aria-label="Roblox"><span class="tip">Roblox</span>{{icon:roblox}}</a>
+        <a style="--i:6" href="https://twitch.tv/vicstylesfn" target="_blank" rel="noopener me" aria-label="Twitch"><span class="tip">Twitch</span>{{icon:twitch}}</a>
+        <a style="--i:7" href="https://reddit.com/user/ItsVicStyles/" target="_blank" rel="noopener me" aria-label="Reddit"><span class="tip">Reddit</span>{{icon:reddit}}</a>
+        <a style="--i:8" href="https://steamcommunity.com/profiles/76561199127074388/" target="_blank" rel="noopener me" aria-label="Steam"><span class="tip">Steam</span>{{icon:steam}}</a>
       </nav>
     </section>
 
@@ -224,11 +225,11 @@
     </section>
 
     <section class="card proj" aria-label="Nebulix">
-      <img src="/nebulix.png" alt="" width="40" height="40">
+      <img src="/nebulix.webp" alt="" width="40" height="40">
       <div class="t"><b>Nebulix</b><span data-i18n="proj">my project: games, community and apps</span></div>
       <div class="acts">
-        <a class="btn" href="https://nebulix.fly.dev" rel="noopener" data-i18n="web">Website</a>
-        <a class="btn" href="https://www.tiktok.com/@nebulixwebsite" rel="noopener">{{icon:tiktok}}TikTok</a>
+        <a class="btn" href="https://nebulix.fly.dev" target="_blank" rel="noopener" data-i18n="web">Website</a>
+        <a class="btn" href="https://www.tiktok.com/@nebulixwebsite" target="_blank" rel="noopener">{{icon:tiktok}}TikTok</a>
       </div>
     </section>
     <p class="keys" data-i18n-html="keys"></p>
@@ -246,12 +247,12 @@
     en: { enter: 'click to enter...', spain: 'Spain', now: 'Now playing', proj: 'my project: games, community and apps', web: 'Website', mute: 'Mute', unmute: 'Unmute',
       volume: 'Volume', share: 'Share this page', langBtn: 'Cambiar a español', socials: 'My socials', music: 'Music', tracklist: 'Tracklist', seek: 'Position',
       prev: 'Previous song', next: 'Next song', play: 'Play', pause: 'Pause', ytTitle: 'Song cover (YouTube)', copied: 'Link copied', muted: 'Muted', soundOn: 'Sound on',
-      vol: 'Volume', nextToast: 'Next: ', langToast: 'English',
+      vol: 'Volume', nextToast: 'Next: ', langToast: 'English', tapCover: 'Tap the cover to start the music',
       keys: '<kbd>Space</kbd> play · <kbd>N</kbd> next · <kbd>M</kbd> mute · <kbd>←</kbd><kbd>→</kbd> seek · <kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>L</kbd> language' },
     es: { enter: 'pulsa para entrar...', spain: 'España', now: 'Sonando', proj: 'mi proyecto: juegos, comunidad y apps', web: 'Web', mute: 'Silenciar', unmute: 'Activar sonido',
       volume: 'Volumen', share: 'Compartir esta página', langBtn: 'Switch to English', socials: 'Mis redes', music: 'Música', tracklist: 'Lista de canciones', seek: 'Posición',
       prev: 'Canción anterior', next: 'Canción siguiente', play: 'Reproducir', pause: 'Pausar', ytTitle: 'Portada de la canción (YouTube)', copied: 'Enlace copiado', muted: 'Silenciado', soundOn: 'Sonido activado',
-      vol: 'Volumen', nextToast: 'Siguiente: ', langToast: 'Español',
+      vol: 'Volumen', nextToast: 'Siguiente: ', langToast: 'Español', tapCover: 'Toca la portada para que empiece la música',
       keys: '<kbd>Espacio</kbd> reproducir · <kbd>N</kbd> siguiente · <kbd>M</kbd> silenciar · <kbd>←</kbd><kbd>→</kbd> avanzar · <kbd>↑</kbd><kbd>↓</kbd> volumen · <kbd>L</kbd> idioma' },
   };
   let lang = store.get('lang') === 'es' ? 'es' : 'en';
@@ -320,7 +321,10 @@
     b.innerHTML = '<span class="n"></span><span class="t"><b></b><small></small></span><span class="d"></span>';
     b.querySelector('.n').textContent = k + 1; b.querySelector('b').textContent = t.title; b.querySelector('small').textContent = t.artist; b.querySelector('.d').textContent = t.len;
     b.setAttribute('aria-current', k === 0 ? 'true' : 'false'); b.addEventListener('click', () => go(k, true)); li.append(b); return li; }));
-  const toggle = () => { if (playing()) { wantPlay = false; cmd('pauseVideo'); } else { wantPlay = true; cmd('playVideo'); } };
+  // some phones (iPhone) only let YouTube start after a tap on the video itself: if the music has not started a moment
+  // after asking, say where to tap (checked again once the player is ready, at most a few times)
+  let hintT = 0, hintN = 0; const hint = () => { clearTimeout(hintT); hintT = setTimeout(() => { if (!wantPlay || playing()) return; if (ready) toast(T('tapCover')); else if (++hintN < 8) hint(); }, 2200); };
+  const toggle = () => { if (playing()) { wantPlay = false; cmd('pauseVideo'); } else { wantPlay = true; cmd('playVideo'); hint(); } };
   function seekTo(x) { if (!dur) return; time = Math.min(dur, Math.max(0, x)); cmd('seekTo', [time, true]); paint(); }
   $('play').addEventListener('click', toggle);
   $('prev').addEventListener('click', () => (time > 4 ? seekTo(0) : go(cur - 1, true)));
@@ -344,8 +348,8 @@
   const bioText = 'fn player and i like fl studio. i also like coding ;)';
   function type(i = 0) { $('bio').textContent = bioText.slice(0, i); if (i < bioText.length) setTimeout(() => type(i + 1), still ? 0 : 38 + Math.random() * 40); }
   $('gate').addEventListener('click', () => {
-    $('gate').classList.add('gone'); document.body.classList.add('entered');
-    wantPlay = true; cmd('unMute'); cmd('setVolume', [Math.round(vol * 100)]); cmd('playVideo'); setTimeout(type, still ? 0 : 500);
+    $('gate').classList.add('gone'); document.body.classList.add('entered'); document.querySelectorAll('[inert]').forEach((e) => { e.inert = false; e.removeAttribute('inert'); });
+    wantPlay = true; cmd('unMute'); cmd('setVolume', [Math.round(vol * 100)]); cmd('playVideo'); hint(); setTimeout(type, still ? 0 : 500);
   }, { once: true });
 
   // ---- keyboard shortcuts ----

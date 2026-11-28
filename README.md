@@ -10,7 +10,8 @@ En inglés por defecto, con botón (o tecla L) para pasar a español.
 template.html  la página (los iconos se escriben como {{icon:nombre}})
 build.py       genera site/index.html insertando los iconos de icons/
 icons/         iconos de Simple Icons (CC0)
-site/          lo que se publica: index.html e imágenes
+site/          lo que se publica: index.html e imágenes (avatar.webp/nebulix.webp en la página; los .png para
+               la vista previa al compartir, el favicon y el icono de iPhone)
 extra/         recursos que no se publican (avatar antiguo, versión anterior de la plantilla)
 nginx.conf     servidor y cabeceras de seguridad
 Dockerfile     imagen nginx:alpine

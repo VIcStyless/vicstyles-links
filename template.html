@@ -8,8 +8,10 @@
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="@vicstyles">
 <meta property="og:description" content="fn player and i like fl studio. i also like coding ;)">
-<meta property="og:image" content="/avatar.png">
+<meta property="og:image" content="https://vicstyles-links.fly.dev/avatar.png">
+<meta property="og:url" content="https://vicstyles-links.fly.dev/">
 <meta property="og:type" content="profile">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="/avatar.png">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
@@ -260,7 +262,7 @@
     { id: 'N4AgGSQ5_NY', title: 'RITMO DO AMOR', artist: 'Mc Gw', len: '1:53' },
     { id: 'shf2MpDCu6w', title: 'Party Funk (Slowed)', artist: 'Young Madz', len: '2:30' },
   ];
-  let cur = 0, state = -1, time = 0, dur = 0, ready = false, wantPlay = false, muted = false;
+  let cur = 0, state = -1, time = 0, dur = 0, ready = false, wantPlay = false, muted = false, fails = 0;
   let vol = parseFloat(store.get('vol')); if (!(vol >= 0 && vol <= 1)) vol = 0.5;
   $('volume').value = vol;
   const yt = $('yt'); const YT = 'https://www.youtube-nocookie.com';
@@ -290,7 +292,8 @@
     if (e.origin !== YT && e.origin !== 'https://www.youtube.com') return;
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
     if (!d || !d.event) return;
-    if (!ready && (d.event === 'onReady' || d.event === 'initialDelivery')) { ready = true; cmd('setVolume', [Math.round(vol * 100)]); if (muted) cmd('mute'); if (wantPlay) cmd('playVideo'); }
+    if (!ready && (d.event === 'onReady' || d.event === 'initialDelivery')) { ready = true; cmd('setVolume', [Math.round(vol * 100)]); if (muted) cmd('mute'); if (cur !== 0) cmd(wantPlay ? 'loadVideoById' : 'cueVideoById', [TRACKS[cur].id]); else if (wantPlay) cmd('playVideo'); }
+    if (d.event === 'onError') { if (++fails < TRACKS.length) go(cur + 1, wantPlay); return; }
     if (d.event === 'onStateChange' && typeof d.info === 'number') setState(d.info);
     const info = d.info;
     if (info && typeof info === 'object') {
@@ -301,7 +304,7 @@
     }
   });
   function setState(s) {
-    if (s === state) return; state = s; setPlayIcon();
+    if (s === state) return; state = s; setPlayIcon(); if (s === 1) fails = 0;
     $('player').classList.toggle('playing', s === 1); document.body.classList.toggle('playing-all', s === 1);
     if (s === 0) go(cur + 1, true);
   }
@@ -327,7 +330,8 @@
 
   // ---- volume ----
   function setVol(v) { vol = Math.min(1, Math.max(0, v)); $('volume').value = vol; muted = false; cmd('unMute'); cmd('setVolume', [Math.round(vol * 100)]); setIcons(); store.set('vol', vol); }
-  $('mute').addEventListener('click', () => { muted = !muted; cmd(muted ? 'mute' : 'unMute'); setIcons(); });
+  function toggleMute() { if (vol === 0) { setVol(0.5); return false; } muted = !muted; cmd(muted ? 'mute' : 'unMute'); setIcons(); return muted; }
+  $('mute').addEventListener('click', toggleMute);
   $('volume').addEventListener('input', (e) => setVol(+e.target.value));
 
   // ---- share ----
@@ -346,10 +350,10 @@
 
   // ---- keyboard shortcuts ----
   addEventListener('keydown', (e) => {
-    if (!document.body.classList.contains('entered') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input')) return;
+    if (!document.body.classList.contains('entered') || e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('input'))) return;
     const k = e.key.toLowerCase();
-    if (k === ' ') { if (e.target.closest('button')) return; e.preventDefault(); toggle(); }
-    else if (k === 'm') { muted = !muted; cmd(muted ? 'mute' : 'unMute'); setIcons(); toast(T(muted ? 'muted' : 'soundOn')); }
+    if (k === ' ') { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); toggle(); }
+    else if (k === 'm') toast(T(toggleMute() ? 'muted' : 'soundOn'));
     else if (k === 'n') { go(cur + 1, true); toast(T('nextToast') + TRACKS[cur].title); }
     else if (k === 'l') setLang(lang === 'en' ? 'es' : 'en');
     else if (k === 'arrowright') seekTo(time + 5);
@@ -362,7 +366,7 @@
   if (!still && matchMedia('(pointer: fine)').matches) {
     addEventListener('mousemove', (e) => { const r = card.getBoundingClientRect(); const x = Math.max(-.6, Math.min(.6, (e.clientX - r.left) / r.width - 0.5)); const y = Math.max(-.6, Math.min(.6, (e.clientY - r.top) / r.height - 0.5));
       card.style.transform = `rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg)`; });
-    document.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    document.documentElement.addEventListener('mouseleave', () => { card.style.transform = ''; }); addEventListener('blur', () => { card.style.transform = ''; });
   }
 
   // ---- cursor sparkles and click ripples ----
@@ -391,9 +395,10 @@
   const cv = document.querySelector('.dust'), g = cv.getContext('2d'); let w, h, ps = [];
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); w = cv.width = innerWidth * d; h = cv.height = innerHeight * d;
     ps = Array.from({ length: Math.round(innerWidth * innerHeight / 22000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.4 + .4) * d, vy: -(Math.random() * .25 + .05) * d, vx: (Math.random() - .5) * .15 * d, a: Math.random() * .5 + .15 })); };
-  const tick = () => { g.clearRect(0, 0, w, h); for (const p of ps) { p.x += p.vx; p.y += p.vy; if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
-      g.fillStyle = `rgba(255,255,255,${p.a})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill(); } requestAnimationFrame(tick); };
-  size(); addEventListener('resize', size); if (!still) requestAnimationFrame(tick);
+  const draw = (move) => { g.clearRect(0, 0, w, h); for (const p of ps) { if (move) { p.x += p.vx; p.y += p.vy; if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; } }
+      g.fillStyle = `rgba(255,255,255,${p.a})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill(); } };
+  const tick = () => { draw(true); requestAnimationFrame(tick); };
+  size(); addEventListener('resize', () => { size(); if (still) draw(false); }); if (still) draw(false); else requestAnimationFrame(tick);
 
   applyLang();
 })();
